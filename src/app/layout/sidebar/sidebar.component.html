@@ -1,0 +1,43 @@
+<aside class="sidebar">
+  <!-- Logo -->
+  <div class="sidebar-logo">
+    <div class="logo-icon">
+      <mat-icon>shield</mat-icon>
+    </div>
+    <div class="logo-text">
+      <span class="logo-brand">WatchGuard</span>
+      <span class="logo-product">Security Center</span>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="sidebar-nav">
+    <a
+      *ngFor="let item of navItems"
+      [routerLink]="item.route"
+      routerLinkActive="active"
+      class="nav-item"
+      matRipple
+      [matTooltip]="item.label"
+      matTooltipPosition="right"
+    >
+      <mat-icon>{{ item.icon }}</mat-icon>
+      <span>{{ item.label }}</span>
+    </a>
+  </nav>
+
+  <!-- Footer -->
+  <div class="sidebar-footer">
+    <div class="system-status">
+      <span class="status-dot online"></span>
+      <div>
+        <span class="status-label">System Status</span>
+        <span class="status-value">Operational</span>
+      </div>
+    </div>
+    <div class="version-info">
+      <span>Fireware v12.10.2</span>
+      <span>Build 685727</span>
+    </div>
+  </div>
+</aside>

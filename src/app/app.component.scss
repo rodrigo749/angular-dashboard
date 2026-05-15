@@ -1,0 +1,12 @@
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.main-content {
+  flex: 1;
+  margin-left: 220px;
+  background: #0a0f1e;
+  min-height: 100vh;
+  overflow-x: hidden;
+}

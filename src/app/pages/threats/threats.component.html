@@ -1,0 +1,141 @@
+<div class="threats-page">
+  <div class="page-header">
+    <div>
+      <h1>Threat Intelligence</h1>
+      <p class="subtitle">Monitor and analyze detected security threats</p>
+    </div>
+    <div class="header-stats">
+      <div class="stat-pill">
+        <span class="stat-val">{{ totalThreats }}</span>
+        <span class="stat-lbl">Total</span>
+      </div>
+      <div class="stat-pill critical">
+        <span class="stat-val">{{ criticalCount }}</span>
+        <span class="stat-lbl">Critical</span>
+      </div>
+      <div class="stat-pill blocked">
+        <span class="stat-val">{{ blockedCount }}</span>
+        <span class="stat-lbl">Blocked</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <mat-card class="filters-card">
+    <mat-card-content>
+      <div class="filters-row">
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>Search threats...</mat-label>
+          <mat-icon matPrefix>search</mat-icon>
+          <input matInput [(ngModel)]="searchText" (ngModelChange)="applyFilter()" placeholder="ID, IP, type, description...">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Severity</mat-label>
+          <mat-select [(ngModel)]="selectedSeverity" (ngModelChange)="applyFilter()">
+            <mat-option value="">All</mat-option>
+            <mat-option *ngFor="let s of severities" [value]="s">{{ s }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Status</mat-label>
+          <mat-select [(ngModel)]="selectedStatus" (ngModelChange)="applyFilter()">
+            <mat-option value="">All</mat-option>
+            <mat-option *ngFor="let s of statuses" [value]="s">{{ s }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Type</mat-label>
+          <mat-select [(ngModel)]="selectedType" (ngModelChange)="applyFilter()">
+            <mat-option value="">All</mat-option>
+            <mat-option *ngFor="let t of types" [value]="t">{{ t }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <button mat-stroked-button (click)="clearFilters()" class="clear-btn">
+          <mat-icon>clear</mat-icon>
+          Clear
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Table -->
+  <mat-card class="table-card">
+    <mat-card-content>
+      <div class="table-container">
+        <table mat-table [dataSource]="dataSource" matSort>
+
+          <ng-container matColumnDef="id">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+            <td mat-cell *matCellDef="let row"><span class="mono">{{ row.id }}</span></td>
+          </ng-container>
+
+          <ng-container matColumnDef="timestamp">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Time</th>
+            <td mat-cell *matCellDef="let row"><span class="mono">{{ row.timestamp | date:'HH:mm:ss' }}</span></td>
+          </ng-container>
+
+          <ng-container matColumnDef="type">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Type</th>
+            <td mat-cell *matCellDef="let row"><span class="threat-type-chip">{{ row.type }}</span></td>
+          </ng-container>
+
+          <ng-container matColumnDef="severity">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Severity</th>
+            <td mat-cell *matCellDef="let row">
+              <span class="severity-badge" [ngClass]="getSeverityClass(row.severity)">{{ row.severity }}</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="sourceIp">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Source IP</th>
+            <td mat-cell *matCellDef="let row"><span class="mono ip">{{ row.sourceIp }}</span></td>
+          </ng-container>
+
+          <ng-container matColumnDef="destinationIp">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Dest. IP</th>
+            <td mat-cell *matCellDef="let row"><span class="mono ip">{{ row.destinationIp }}</span></td>
+          </ng-container>
+
+          <ng-container matColumnDef="protocol">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Protocol</th>
+            <td mat-cell *matCellDef="let row"><span class="protocol-badge">{{ row.protocol }}</span></td>
+          </ng-container>
+
+          <ng-container matColumnDef="port">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Port</th>
+            <td mat-cell *matCellDef="let row"><span class="mono">{{ row.port }}</span></td>
+          </ng-container>
+
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+            <td mat-cell *matCellDef="let row">
+              <span class="status-badge" [ngClass]="getStatusClass(row.status)">{{ row.status }}</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="description">
+            <th mat-header-cell *matHeaderCellDef>Description</th>
+            <td mat-cell *matCellDef="let row">
+              <span class="desc" [matTooltip]="row.description">{{ row.description }}</span>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+          <tr class="mat-row" *matNoDataRow>
+            <td class="mat-cell no-data" [attr.colspan]="displayedColumns.length">
+              <mat-icon>search_off</mat-icon>
+              <span>No threats match the current filters</span>
+            </td>
+          </tr>
+        </table>
+      </div>
+      <mat-paginator [pageSizeOptions]="[10, 25, 50]" showFirstLastButtons></mat-paginator>
+    </mat-card-content>
+  </mat-card>
+</div>

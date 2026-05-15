@@ -1,0 +1,172 @@
+<div class="dashboard">
+  <div class="page-header">
+    <div>
+      <h1>Security Overview</h1>
+      <p class="subtitle">Real-time network threat monitoring — {{ currentTime | date:'medium' }}</p>
+    </div>
+    <div class="header-badge">
+      <span class="live-dot"></span>
+      <span>LIVE</span>
+    </div>
+  </div>
+
+  <!-- KPI Cards -->
+  <div class="kpi-grid" *ngIf="stats">
+    <mat-card class="kpi-card threats">
+      <mat-card-content>
+        <div class="kpi-icon"><mat-icon>shield</mat-icon></div>
+        <div class="kpi-data">
+          <span class="kpi-value">{{ stats.threatsBlocked | number }}</span>
+          <span class="kpi-label">Threats Blocked</span>
+        </div>
+        <div class="kpi-trend positive">↑ 12% today</div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="kpi-card connections">
+      <mat-card-content>
+        <div class="kpi-icon"><mat-icon>wifi</mat-icon></div>
+        <div class="kpi-data">
+          <span class="kpi-value">{{ stats.activeConnections | number }}</span>
+          <span class="kpi-label">Active Connections</span>
+        </div>
+        <div class="kpi-trend neutral">→ stable</div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="kpi-card devices">
+      <mat-card-content>
+        <div class="kpi-icon"><mat-icon>devices</mat-icon></div>
+        <div class="kpi-data">
+          <span class="kpi-value">{{ stats.devicesMonitored }}</span>
+          <span class="kpi-label">Devices Monitored</span>
+        </div>
+        <div class="kpi-trend positive">↑ All active</div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="kpi-card critical">
+      <mat-card-content>
+        <div class="kpi-icon"><mat-icon>warning</mat-icon></div>
+        <div class="kpi-data">
+          <span class="kpi-value">{{ stats.criticalAlerts }}</span>
+          <span class="kpi-label">Critical Alerts</span>
+        </div>
+        <div class="kpi-trend negative">↑ Needs attention</div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="kpi-card bandwidth">
+      <mat-card-content>
+        <div class="kpi-icon"><mat-icon>speed</mat-icon></div>
+        <div class="kpi-data">
+          <span class="kpi-value">{{ stats.bandwidthUsage }}%</span>
+          <span class="kpi-label">Bandwidth Usage</span>
+        </div>
+        <mat-progress-bar mode="determinate" [value]="stats.bandwidthUsage"></mat-progress-bar>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="kpi-card uptime">
+      <mat-card-content>
+        <div class="kpi-icon"><mat-icon>verified_user</mat-icon></div>
+        <div class="kpi-data">
+          <span class="kpi-value">{{ stats.uptimeHours | number }}h</span>
+          <span class="kpi-label">System Uptime</span>
+        </div>
+        <div class="kpi-trend positive">↑ 99.98% SLA</div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Charts and Recent Threats Row -->
+  <div class="content-grid">
+    <!-- Traffic Chart -->
+    <mat-card class="chart-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>analytics</mat-icon>
+          Network Traffic (24h)
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="legend">
+          <span class="legend-item inbound"><span class="dot"></span>Inbound</span>
+          <span class="legend-item outbound"><span class="dot"></span>Outbound</span>
+          <span class="legend-item blocked"><span class="dot"></span>Blocked</span>
+        </div>
+        <div class="bar-chart">
+          <div class="bar-group" *ngFor="let d of trafficData; let i = index">
+            <div class="bars">
+              <div class="bar inbound" [style.height.%]="getBarHeight(d.inbound)"
+                   [title]="'Inbound: ' + d.inbound + ' MB'"></div>
+              <div class="bar outbound" [style.height.%]="getBarHeight(d.outbound)"
+                   [title]="'Outbound: ' + d.outbound + ' MB'"></div>
+              <div class="bar blocked" [style.height.%]="getBarHeight(d.blocked)"
+                   [title]="'Blocked: ' + d.blocked + ' MB'"></div>
+            </div>
+            <span class="bar-label" *ngIf="i % 4 === 0">{{ d.hour }}</span>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Threat Distribution -->
+    <mat-card class="chart-card threat-dist">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>pie_chart</mat-icon>
+          Threat Distribution
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="threat-type-list">
+          <div class="threat-type-row" *ngFor="let t of threatsByType">
+            <span class="threat-type-name">{{ t.type }}</span>
+            <div class="threat-bar-container">
+              <div class="threat-bar-fill" [style.width.%]="(t.count / maxThreatCount) * 100"></div>
+            </div>
+            <span class="threat-count">{{ t.count }}</span>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Recent Threats -->
+  <mat-card class="recent-threats-card">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>security</mat-icon>
+        Recent Threats
+      </mat-card-title>
+      <div class="header-action">
+        <a mat-button color="primary" routerLink="/threats">View All</a>
+      </div>
+    </mat-card-header>
+    <mat-card-content>
+      <div class="threat-table">
+        <div class="threat-table-header">
+          <span>ID</span>
+          <span>Type</span>
+          <span>Severity</span>
+          <span>Source IP</span>
+          <span>Status</span>
+          <span>Time</span>
+        </div>
+        <div class="threat-row" *ngFor="let threat of recentThreats">
+          <span class="threat-id">{{ threat.id }}</span>
+          <span class="threat-type">{{ threat.type }}</span>
+          <span class="severity-badge" [ngClass]="getSeverityClass(threat.severity)">
+            {{ threat.severity }}
+          </span>
+          <span class="ip-addr">{{ threat.sourceIp }}</span>
+          <span class="status-badge" [ngClass]="getStatusClass(threat.status)">
+            {{ threat.status }}
+          </span>
+          <span class="threat-time">{{ threat.timestamp | date:'HH:mm:ss' }}</span>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>
